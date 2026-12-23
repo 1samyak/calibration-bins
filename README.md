@@ -1,26 +1,30 @@
 # Calibration Bins
 
-Assess whether binary classification probabilities agree with observed
-positive rates. Produces a reliability-table-ready set of equal-width bins,
-expected calibration error (ECE) and the Brier score.
+A model predicting 80% probability should be right approximately 80% of the time across comparable predictions. This tool builds reliability-table-ready summaries from binary labels and probabilities.
 
-## Usage (Python 3.10+)
+```python
+from calibration_bins import calibration
 
-    python calibration_bins.py
-    python -m unittest -v
+report = calibration([0, 1], [0.2, 0.9], bins=2)
+print(report["brier_score"])
+```
 
-    from calibration_bins import calibration
-    report = calibration([0, 1], [0.2, 0.9], bins=2)
-    print(report["brier_score"])
+The included four-observation demonstration shows:
 
-Bins are left-inclusive/right-exclusive except the last bin includes 1.0.
-Empty bins retain null rates and contribute zero to weighted ECE. Lower Brier
-score means lower squared probability error; ECE describes empirical bin gaps.
+| Probability bin | Count | Mean probability | Observed positive rate |
+|---|---:|---:|---:|
+| [0, 0.5) | 2 | 0.25 | 0.0 |
+| [0.5, 1] | 2 | 0.85 | 1.0 |
 
-## Limitations
+Its expected calibration error is 0.2 and Brier score about 0.065.
 
-Use out-of-sample probabilities. Bins can hide errors within bins and small
-samples produce unstable rates; ECE depends on the bin count. This is a
-diagnostic, not a calibration algorithm or uncertainty guarantee.
+```bash
+python calibration_bins.py
+python -m unittest -v
+```
 
-MIT License.
+The final bin includes probabilities equal to 1. Empty bins have null rates and contribute zero to weighted ECE. Brier score measures squared probability error; bins describe empirical agreement, not a probability's uncertainty by themselves.
+
+Use out-of-sample probabilities in [0,1] and binary labels. Equal-width bins can conceal within-bin patterns, and small samples give unstable estimated rates. ECE depends on how many bins you choose. This is an evaluation tool, not an algorithm for adjusting the probabilities.
+
+Python 3.10+; standard library only. MIT license.
